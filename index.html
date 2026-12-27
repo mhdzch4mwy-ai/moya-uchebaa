@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Моя учёба">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Моя учёба</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div><div class="eyebrow">ТВОЁ ПРОСТРАНСТВО</div><h1 id="page-title">Моя учёба</h1></div>
+      <button class="avatar" aria-label="Профиль">У</button>
+    </header>
+
+    <main>
+      <section class="page active" id="home-page">
+        <div class="greeting"><div><p class="muted" id="today-label">ТВОЙ УЧЕБНЫЙ ДЕНЬ</p><h2>Всё под контролем.</h2><p class="muted">Планируй занятия и не забывай о важных делах.</p></div><div class="spark">✦</div></div>
+        <div class="stats">
+          <div class="stat-card"><span class="stat-icon">▦</span><strong id="stat-lessons">0</strong><small>пар сегодня</small></div>
+          <div class="stat-card"><span class="stat-icon">✓</span><strong id="stat-tasks">0</strong><small>активных заданий</small></div>
+          <div class="stat-card"><span class="stat-icon">!</span><strong id="stat-debts">0</strong><small>учебных долгов</small></div>
+        </div>
+        <div class="section-head"><div><p class="eyebrow">СЕГОДНЯ</p><h3>Расписание</h3></div><button class="text-btn" data-go="schedule">Всё расписание →</button></div>
+        <div id="today-lessons" class="card-list"></div>
+        <div class="section-head"><div><p class="eyebrow">НЕ ЗАБУДЬ</p><h3>Ближайшие задания</h3></div><button class="text-btn" data-go="tasks">Все задания →</button></div>
+        <div id="upcoming-tasks" class="card-list"></div>
+      </section>
+
+      <section class="page" id="schedule-page">
+        <div class="page-intro"><p class="eyebrow">НЕДЕЛЯ</p><h2>Расписание</h2><p class="muted">Добавляй пары и указывай точное время.</p></div>
+        <div class="day-tabs" id="day-tabs"></div>
+        <div id="day-lessons" class="card-list"></div>
+        <button class="primary-btn full" id="add-lesson">＋ Добавить пару</button>
+      </section>
+
+      <section class="page" id="tasks-page">
+        <div class="page-intro"><p class="eyebrow">ТВОИ ДЕЛА</p><h2>Задания</h2><p class="muted">Домашние задания и долги — отдельно по предметам.</p></div>
+        <div class="segmented"><button class="selected" data-task-kind="homework">Домашние задания</button><button data-task-kind="debt">Долги</button></div>
+        <div id="task-list" class="card-list"></div>
+        <button class="primary-btn full" id="add-task">＋ Добавить задание</button>
+      </section>
+
+      <section class="page" id="gpt-page">
+        <div class="gpt-hero"><div class="gpt-mark">✳</div><p class="eyebrow">ТВОЙ УЧЕБНЫЙ ПОМОЩНИК</p><h2>Привет! Я GPT.</h2><p>Помогу разобраться с учёбой, расписанием и заданиями.</p></div>
+        <div class="assistant-actions">
+          <button class="action-card" id="edit-schedule"><span class="action-icon">▦</span><span><b>Редактировать расписание</b><small>Добавить или изменить пары</small></span><span class="chevron">›</span></button>
+          <button class="action-card" id="photo-schedule"><span class="action-icon">▧</span><span><b>Загрузить фото расписания</b><small>Распознавание подключим следующим этапом</small></span><span class="chevron">›</span></button>
+          <button class="action-card" id="photo-task"><span class="action-icon">☷</span><span><b>Разобрать фото задания</b><small>Подготовим импорт домашних заданий</small></span><span class="chevron">›</span></button>
+        </div>
+        <div class="chat-box">
+          <div class="chat-note"><span class="online-dot"></span><b>GPT-помощник</b><small>Демо-режим</small></div>
+          <div class="assistant-message">Пока я помогаю через разделы приложения. Следующим этапом подключим настоящий ИИ-чат и распознавание фотографий.</div>
+          <div class="chat-input"><input id="chat-input" placeholder="Напиши, что нужно сделать…" disabled><button disabled>↑</button></div>
+        </div>
+        <input type="file" id="photo-input" accept="image/*" hidden>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-page="home"><span>⌂</span><small>Главная</small></button>
+      <button class="nav-item" data-page="schedule"><span>▦</span><small>Расписание</small></button>
+      <button class="nav-item" data-page="tasks"><span>✓</span><small>Задания</small></button>
+      <button class="nav-item" data-page="gpt"><span>✳</span><small>GPT</small></button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <dialog id="editor">
+    <form method="dialog" id="editor-form">
+      <div class="modal-head"><div><p class="eyebrow">НОВАЯ ЗАПИСЬ</p><h3 id="modal-title">Добавить пару</h3></div><button class="close-btn" value="cancel" aria-label="Закрыть">×</button></div>
+      <div id="lesson-fields">
+        <label>Предмет<input name="subject" required placeholder="Например, математика"></label>
+        <div class="two-fields"><label>Начало<input name="start" type="time" required value="08:30"></label><label>Конец<input name="end" type="time" required value="10:00"></label></div>
+        <label>День недели<select name="day"><option>Понедельник</option><option>Вторник</option><option>Среда</option><option>Четверг</option><option>Пятница</option><option>Суббота</option><option>Воскресенье</option></select></label>
+        <label>Аудитория (необязательно)<input name="room" placeholder="Например, 204"></label>
+      </div>
+      <div id="task-fields" hidden>
+        <label>Название задания<input name="taskTitle" required placeholder="Например, упражнения 5–8"></label>
+        <label>Предмет<input name="taskSubject" required placeholder="Например, история"></label>
+        <label>Срок сдачи<input name="due" type="date"></label>
+      </div>
+      <button class="primary-btn full save-btn" value="default">Сохранить</button>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
